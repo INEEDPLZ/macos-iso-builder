@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure|triggered)
+        /usr/lib/pixelparrot/apply-skel || true
+        ;;
+esac
+
+exit 0

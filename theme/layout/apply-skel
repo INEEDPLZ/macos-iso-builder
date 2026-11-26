@@ -1,0 +1,100 @@
+#!/usr/bin/python3
+"""Apply PixelParrot desktop defaults to /etc/skel (new users' starting config).
+
+Parrot's parrot-core copies its own KDE config files into /etc/skel (and
+re-copies them, with rsync --delete, on every parrot-core update). Per-user
+files beat the /etc/xdg/pixelparrot defaults layer, so this script:
+
+  * merges PixelParrot's keys into those files, keeping all other settings
+    (keyboard repeat, touchpad, screen-lock timeout, desktops ...);
+  * removes the saved panel layout so Plasma builds the macOS-style top bar +
+    dock from the PixelParrot global theme on first login;
+  * copies PixelParrot's own skel files (Kvantum, GTK, shortcuts).
+
+It never touches existing users' home folders. Run by pixelparrot-desktop's
+postinst, and again via a dpkg trigger whenever /usr/lib/parrot-skel changes.
+"""
+import os
+import re
+import shutil
+import sys
+
+SKEL = os.environ.get("PIXELPARROT_SKEL", "/etc/skel")
+XDG = os.environ.get("PIXELPARROT_XDG", "/etc/xdg/pixelparrot")
+OWN_SKEL = os.environ.get("PIXELPARROT_OWN_SKEL", "/usr/share/pixelparrot/skel")
+
+# Saved panel/desktop layouts: removing them lets Plasma run our layout.js.
+DROP = ["plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc"]
+
+GROUP_RE = re.compile(r"^(\[[^\n]*\])\s*$")
+
+
+def parse(path):
+    """Return list of (group_header or None, [lines]) preserving everything."""
+    sections = [(None, [])]
+    if os.path.exists(path):
+        with open(path, encoding="utf-8", errors="surrogateescape") as fh:
+            for line in fh.read().splitlines():
+                m = GROUP_RE.match(line)
+                if m:
+                    sections.append((m.group(1), []))
+                else:
+                    sections[-1][1].append(line)
+    return sections
+
+
+def merge(path_ours, path_target):
+    ours = [(g, [ln for ln in lines if "=" in ln and not ln.lstrip().startswith("#")])
+            for g, lines in parse(path_ours) if g]
+    target = parse(path_target)
+    index = {g: i for i, (g, _) in enumerate(target) if g}
+    for group, lines in ours:
+        if group not in index:
+            target.append((group, []))
+            index[group] = len(target) - 1
+        body = target[index[group]][1]
+        for line in lines:
+            key = line.split("=", 1)[0]
+            for i, existing in enumerate(body):
+                if existing.split("=", 1)[0] == key and "=" in existing:
+                    body[i] = line
+                    break
+            else:
+                # insert before trailing blank lines of the group
+                pos = len(body)
+                while pos > 0 and not body[pos - 1].strip():
+                    pos -= 1
+                body.insert(pos, line)
+    out = []
+    for group, body in target:
+        if group:
+            if out and out[-1].strip():
+                out.append("")
+            out.append(group)
+        out.extend(body)
+    tmp = path_target + ".pixelparrot-tmp"
+    with open(tmp, "w", encoding="utf-8", errors="surrogateescape") as fh:
+        fh.write("\n".join(out).strip("\n") + "\n")
+    os.replace(tmp, path_target)
+
+
+def main() -> int:
+    cfg = os.path.join(SKEL, ".config")
+    os.makedirs(cfg, exist_ok=True)
+    if os.path.isdir(XDG):
+        for name in sorted(os.listdir(XDG)):
+            src = os.path.join(XDG, name)
+            if os.path.isfile(src):
+                merge(src, os.path.join(cfg, name))
+    for name in DROP:
+        p = os.path.join(cfg, name)
+        if os.path.exists(p):
+            os.remove(p)
+    if os.path.isdir(OWN_SKEL):
+        shutil.copytree(OWN_SKEL, SKEL, dirs_exist_ok=True, symlinks=True)
+    print(f"pixelparrot: applied desktop defaults to {SKEL}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

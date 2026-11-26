@@ -55,9 +55,10 @@ finish_pkg() {
         echo "Homepage: https://parrotsec.org"
         printf 'Description: %s\n' "$desc"
     } > "$root/DEBIAN/control"
-    for s in postinst prerm postrm; do
+    for s in postinst prerm postrm triggers; do
         if [ -f "$SCRIPTS/$name.$s" ]; then
-            install -m 0755 "$SCRIPTS/$name.$s" "$root/DEBIAN/$s"
+            mode=0755; [ "$s" = triggers ] && mode=0644
+            install -m "$mode" "$SCRIPTS/$name.$s" "$root/DEBIAN/$s"
         fi
     done
     dpkg-deb --root-owner-group -Zxz --build "$root" "$OUT/${name}_${ver}_${arch}.deb" >/dev/null
@@ -115,11 +116,14 @@ P="$STAGE/pixelparrot-desktop"
 L="$ROOT/theme/layout"
 for f in "$L"/xdg/*; do inst "$f" "$P" "/etc/xdg/pixelparrot/$(basename "$f")"; done
 inst "$L/env/10-pixelparrot.sh" "$P" /etc/xdg/plasma-workspace/env/10-pixelparrot.sh
-copy_tree "$L/skel" "$P" /etc/skel
+# skel files live under /usr/share and are applied to /etc/skel by apply-skel:
+# parrot-core rsyncs /etc/skel with --delete, so files dpkg owned there would vanish
+copy_tree "$L/skel" "$P" /usr/share/pixelparrot/skel
+inst "$L/apply-skel" "$P" /usr/lib/pixelparrot/apply-skel 0755
 inst "$L/sddm/zz-pixelparrot.conf" "$P" /etc/sddm.conf.d/zz-pixelparrot.conf
 finish_pkg "$P" pixelparrot-desktop "$VERSION" all \
     "pixelparrot-theme (= $VERSION), plasma-workspace, kwin-wayland | kwin-x11, qt6-style-kvantum | qt-style-kvantum" \
-    "appmenu-gtk3-module, dolphin, konsole, kate, plasma-discover" \
+    "appmenu-gtk3-module, dolphin, konsole, kate, plasma-discover, echo-themes" \
     "$DISTRO_NAME desktop defaults (macOS-style layout)
  Top menu bar with global menu, centred floating dock, Spotlight-style KRunner
  on Meta+Space, window buttons on the left, Overview hot corner and Finder-like

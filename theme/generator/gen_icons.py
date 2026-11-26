@@ -101,7 +101,8 @@ def generate(out_dir: str, tools_dir: str) -> None:
         "[Icon Theme]",
         "Name=PixelParrot",
         "Comment=Original pixel-art icons for PixelParrot OS",
-        "Inherits=breeze-dark,breeze,hicolor",
+        # Parrot launchers use Flat-Remix icon names; fall back to it before Breeze
+        "Inherits=Flat-Remix-Green-Dark,breeze-dark,breeze,hicolor",
         "Example=folder",
         "DisplayDepth=32",
         "Directories=" + ",".join(d for d, *_ in dirs),

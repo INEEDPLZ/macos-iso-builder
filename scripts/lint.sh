@@ -18,11 +18,11 @@ else
 fi
 
 step "python compile"
-python3 -m py_compile theme/generator/*.py gui-tools/toolbox/pixeltoolbox/*.py \
+python3 -m py_compile theme/layout/apply-skel theme/generator/*.py gui-tools/toolbox/pixeltoolbox/*.py \
     gui-tools/welcome/pixelwelcome.py gui-tools/bin/pixelparrot-* || bad "py_compile"
 
 step "unit tests"
-python3 -m pytest -q gui-tools/toolbox/tests || bad "pytest"
+python3 -m pytest -q gui-tools/toolbox/tests tests || bad "pytest"
 
 step "palette / config consistency"
 python3 - <<'EOF' || fail=1

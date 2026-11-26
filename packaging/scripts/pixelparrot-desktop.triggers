@@ -1,0 +1,2 @@
+# re-apply PixelParrot's skel defaults whenever parrot-core updates its skel template
+interest-noawait /usr/lib/parrot-skel

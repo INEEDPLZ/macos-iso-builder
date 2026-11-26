@@ -23,6 +23,12 @@ fi
 # (`sudo dpkg-reconfigure pixelparrot-wifi-rtl8912au`, see docs).
 rm -f /var/lib/dkms/mok.key /var/lib/dkms/mok.pub
 
+# parrot-core copies its own KDE configs into /etc/skel; re-apply our defaults
+# on top (keeps Parrot's other settings, drops its saved panel layout)
+if [ -x /usr/lib/pixelparrot/apply-skel ]; then
+    /usr/lib/pixelparrot/apply-skel
+fi
+
 fc-cache -f >/dev/null 2>&1 || true
 
 # Toolbox: refresh the tool icon cache and menus
