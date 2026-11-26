@@ -12,6 +12,10 @@ from sprites import (EMBLEMS, GLYPHS, TRASH, TRASH_FULL, device_icon, folder_ico
 
 SIZES = (16, 22, 24, 32, 48, 64, 96, 128, 256)
 
+# Context= values must be the freedesktop names; KDE ignores directories with
+# anything else (e.g. "Apps"), so their icons silently fall back to other themes.
+SPEC_CONTEXT = {"apps": "Applications", "places": "Places", "categories": "Categories"}
+
 # icon name(s) -> (context, sprite factory)
 def _catalog():
     places = {
@@ -109,7 +113,7 @@ def generate(out_dir: str, tools_dir: str) -> None:
         "",
     ]
     for d, size, context, typ in dirs:
-        lines += [f"[{d}]", f"Size={size}", f"Context={context.capitalize()}", f"Type={typ}"]
+        lines += [f"[{d}]", f"Size={size}", f"Context={SPEC_CONTEXT[context]}", f"Type={typ}"]
         if typ == "Scalable":
             lines += ["MinSize=8", "MaxSize=512"]
         lines.append("")
