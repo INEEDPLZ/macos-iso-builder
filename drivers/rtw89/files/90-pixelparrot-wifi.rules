@@ -1,0 +1,4 @@
+# Bind user-listed extra USB IDs (/etc/pixelparrot/wifi-extra-ids.conf) to
+# the rtw89 RTL8912AU/RTL8922AU driver when a device is plugged in.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", \
+  RUN+="/usr/lib/pixelparrot/wifi-extra-ids $attr{idVendor} $attr{idProduct}"

@@ -1,0 +1,44 @@
+id: dig
+name: DNS lookup (dig)
+category: info
+icon_label: DNS
+binary: dig
+package: bind9-dnsutils
+passive: true
+description: |
+  Looks up DNS records for a name: addresses (A/AAAA), mail servers (MX),
+  name servers (NS), text records (TXT) and more.
+presets:
+  quick: {type: A}
+  full: {type: ANY}
+options:
+  - id: name
+    label: Name
+    type: target
+    required: true
+    placeholder: example.com
+  - id: type
+    label: Record type
+    type: choice
+    default: A
+    choices:
+      - {value: A, label: "A (IPv4)"}
+      - {value: AAAA, label: "AAAA (IPv6)"}
+      - {value: MX, label: "MX (mail)"}
+      - {value: NS, label: "NS (name servers)"}
+      - {value: TXT, label: "TXT"}
+      - {value: CNAME, label: "CNAME"}
+      - {value: SOA, label: "SOA"}
+      - {value: ANY, label: "ANY (whatever the server returns)"}
+  - id: server
+    label: Ask this DNS server
+    type: string
+    flag: "@"
+    style: joined
+    pattern: '[A-Za-z0-9.:-]+'
+    placeholder: 1.1.1.1
+    advanced: true
+  - id: short
+    label: Short answer only
+    type: bool
+    flag: +short

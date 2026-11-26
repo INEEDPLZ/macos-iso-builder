@@ -1,0 +1,5 @@
+[General]
+# Spotlight-style: centred, floating search box (Meta+Space)
+FreeFloating=true
+ActivateWhenTypingOnDesktop=true
+historyBehavior=CompletionSuggestion

@@ -1,0 +1,9 @@
+id: gui-ghidra
+name: Ghidra
+category: gui
+icon_label: GHD
+kind: launcher
+package: ghidra
+exec: [ghidra]
+description: |
+  NSA's open-source reverse-engineering suite (decompiler, disassembler).

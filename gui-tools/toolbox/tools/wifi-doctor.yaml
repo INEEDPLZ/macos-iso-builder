@@ -1,0 +1,11 @@
+id: wifi-doctor
+name: Wi-Fi Doctor
+category: wireless
+icon_label: DOC
+binary: wifi-doctor
+package: pixelparrot-wifi-rtl8912au
+description: |
+  Checks the BrosTrend BE6500 (RTL8912AU) and other rtw89 USB adapters:
+  driver, firmware, USB 3 mode, bands, monitor-mode support, Secure Boot and
+  regulatory domain. Read-only; it never transmits.
+allow_root: true

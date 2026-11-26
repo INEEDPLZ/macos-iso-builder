@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Wi-Fi Doctor
+Comment=Check the BrosTrend BE6500 / Realtek Wi-Fi 7 USB adapter
+Exec=pixelparrot-toolbox --tool wifi-doctor --run
+Icon=pixelparrot-wifi-doctor
+Terminal=false
+Categories=Settings;HardwareSettings;

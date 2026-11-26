@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "org.pixelparrot.desktop",
+        "Name": "PixelParrot",
+        "Description": "macOS-style layout (top bar + dock) with the PixelParrot pixel skin",
+        "Icon": "start-here-pixelparrot",
+        "License": "GPL-3.0-or-later",
+        "Version": "1.0",
+        "Authors": [{ "Name": "PixelParrot contributors" }]
+    },
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "X-Plasma-MainScript": "defaults"
+}

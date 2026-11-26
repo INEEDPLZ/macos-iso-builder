@@ -1,0 +1,32 @@
+# Applied when the user picks this Global Theme in System Settings (or runs
+# `plasma-apply-lookandfeel -a org.pixelparrot.desktop`). Fresh-user defaults
+# come from the /etc/xdg/pixelparrot layer shipped by pixelparrot-desktop;
+# keep both in sync (scripts/lint.sh checks the shared keys).
+
+[kdeglobals][KDE]
+widgetStyle=kvantum
+
+[kdeglobals][General]
+ColorScheme=PixelParrot
+
+[kdeglobals][Icons]
+Theme=PixelParrot
+
+[kcminputrc][Mouse]
+cursorTheme=PixelParrot-cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__PixelParrot
+
+[plasmarc][Theme]
+name=PixelParrot
+
+[KSplash]
+Theme=org.pixelparrot.desktop
+
+[Wallpaper]
+Image=PixelParrot
+
+[org.kde.sddm]
+Theme=pixelparrot

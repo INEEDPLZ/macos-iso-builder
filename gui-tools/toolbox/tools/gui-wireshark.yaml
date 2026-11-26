@@ -1,0 +1,9 @@
+id: gui-wireshark
+name: Wireshark
+category: gui
+icon_label: WSK
+kind: launcher
+package: wireshark
+exec: [wireshark]
+description: |
+  Network protocol analyser with a full GUI. Capture needs the wireshark group (Parrot sets this up).

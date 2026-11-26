@@ -1,0 +1,24 @@
+id: exiftool
+name: File metadata (ExifTool)
+category: forensics
+icon_label: EXF
+binary: exiftool
+package: libimage-exiftool-perl
+description: |
+  Shows hidden metadata inside photos, PDFs and office files: camera, GPS
+  position, author, software, timestamps.
+options:
+  - id: file
+    label: File
+    type: file
+    required: true
+  - id: gps
+    label: Show GPS as decimal degrees
+    type: bool
+    flag: -n
+    advanced: true
+  - id: groups
+    label: Group tags by source
+    type: bool
+    flag: -G
+    default: true

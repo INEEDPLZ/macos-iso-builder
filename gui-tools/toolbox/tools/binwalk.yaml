@@ -1,0 +1,28 @@
+id: binwalk
+name: Firmware / file analysis (Binwalk)
+category: forensics
+icon_label: BWK
+binary: binwalk
+package: binwalk
+description: |
+  Finds embedded files, file systems and compressed data inside firmware
+  images and other binaries.
+options:
+  - id: file
+    label: File
+    type: file
+    required: true
+  - id: entropy
+    label: Entropy analysis (spot encrypted/compressed parts)
+    type: bool
+    flag: -E
+    advanced: true
+  - id: extract
+    label: Extract what is found
+    type: bool
+    flag: -e
+  - id: directory
+    label: Extract into folder
+    type: dir
+    flag: -C
+    advanced: true

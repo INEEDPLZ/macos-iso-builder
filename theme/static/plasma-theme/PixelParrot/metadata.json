@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "PixelParrot",
+        "Name": "PixelParrot",
+        "Description": "Breeze shapes with PixelParrot colours (missing SVGs fall back to the default theme)",
+        "License": "GPL-3.0-or-later",
+        "Version": "1.0",
+        "Authors": [{ "Name": "PixelParrot contributors" }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

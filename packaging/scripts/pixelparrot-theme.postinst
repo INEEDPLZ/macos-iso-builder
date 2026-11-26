@@ -1,0 +1,32 @@
+#!/bin/sh
+set -e
+
+in_chroot() { command -v ischroot >/dev/null 2>&1 && ischroot; }
+
+if [ "$1" = "configure" ]; then
+    fc-cache -f /usr/share/fonts/opentype/pixelparrot >/dev/null 2>&1 || true
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -f /usr/share/icons/PixelParrot 2>/dev/null || true
+    fi
+
+    # GRUB theme lives on /boot so GRUB can read it before /usr is mounted
+    if [ -d /boot/grub ]; then
+        mkdir -p /boot/grub/themes
+        rm -rf /boot/grub/themes/pixelparrot
+        cp -a /usr/share/grub/themes/pixelparrot /boot/grub/themes/
+        if ! in_chroot && [ -e /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
+            update-grub || true
+        fi
+    fi
+
+    # Plymouth boot splash (initramfs is rebuilt by live-build / kernel updates
+    # in a chroot; on a running system rebuild it now)
+    if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+        plymouth-set-default-theme pixelparrot || true
+        if ! in_chroot && command -v update-initramfs >/dev/null 2>&1; then
+            update-initramfs -u -k all || true
+        fi
+    fi
+fi
+
+exit 0

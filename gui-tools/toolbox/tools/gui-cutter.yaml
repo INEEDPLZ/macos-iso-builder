@@ -1,0 +1,9 @@
+id: gui-cutter
+name: Cutter
+category: gui
+icon_label: CUT
+kind: launcher
+package: cutter
+exec: [cutter]
+description: |
+  Friendly GUI for radare2/rizin reverse engineering.

@@ -1,0 +1,16 @@
+id: whois
+name: WHOIS lookup
+category: info
+icon_label: WHO
+binary: whois
+package: whois
+passive: true
+description: |
+  Shows public registration details for a domain or IP block (owner,
+  registrar, name servers). Passive: it only queries public WHOIS servers.
+options:
+  - id: query
+    label: Domain or IP
+    type: target
+    required: true
+    placeholder: example.com

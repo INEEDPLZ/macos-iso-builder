@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Toolbox
+GenericName=Security Tools
+Comment=Point-and-click forms for security tools, with projects and scope
+Exec=pixelparrot-toolbox
+Icon=pixelparrot-toolbox
+Terminal=false
+Categories=System;Security;
+Keywords=pentest;nmap;security;scanner;forensics;

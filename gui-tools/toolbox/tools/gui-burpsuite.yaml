@@ -1,0 +1,9 @@
+id: gui-burpsuite
+name: Burp Suite Community
+category: gui
+icon_label: BRP
+kind: launcher
+package: burpsuite
+exec: [burpsuite]
+description: |
+  Intercepting web proxy for testing web apps you are authorised to test.

@@ -1,0 +1,17 @@
+[General]
+BrowseThroughArchives=true
+ShowFullPath=false
+ShowSpaceInfo=false
+ConfirmClosingMultipleTabs=true
+RememberOpenedTabs=false
+
+[MainWindow]
+# Keep the menu bar so it shows up in the top-bar global menu (like Finder)
+MenuBar=Enabled
+
+[IconsMode]
+IconSize=64
+PreviewSize=64
+
+[PlacesPanel]
+IconSize=22

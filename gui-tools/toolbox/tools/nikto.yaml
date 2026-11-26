@@ -1,0 +1,36 @@
+id: nikto
+name: Web server scanner (Nikto)
+category: vuln
+icon_label: NKT
+binary: nikto
+package: nikto
+description: |
+  Checks a web server for outdated software, dangerous default files and
+  common misconfigurations. It is noisy: only run it against servers in scope.
+options:
+  - id: url
+    label: URL
+    type: url
+    flag: -h
+    required: true
+    placeholder: http://192.168.56.10/
+  - id: tuning
+    label: Test selection
+    type: choice
+    flag: -Tuning
+    default: ""
+    choices:
+      - {value: "", label: "Default (all standard tests)"}
+      - {value: "123b", label: "Quick: interesting files, misconfig, software ID"}
+  - id: max_time
+    label: Stop after (seconds)
+    type: int
+    flag: -maxtime
+    min: 10
+    max: 86400
+    advanced: true
+  - id: output
+    label: Save report to (.html/.txt)
+    type: savefile
+    flag: -o
+    advanced: true

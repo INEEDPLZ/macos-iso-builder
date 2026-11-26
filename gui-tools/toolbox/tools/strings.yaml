@@ -1,0 +1,26 @@
+id: strings
+name: Readable text in a file (strings)
+category: forensics
+icon_label: STR
+binary: strings
+package: binutils
+description: |
+  Prints human-readable text hidden inside binaries and data files:
+  URLs, paths, error messages, sometimes credentials left by developers.
+options:
+  - id: file
+    label: File
+    type: file
+    required: true
+  - id: min_len
+    label: Minimum length
+    type: int
+    flag: -n
+    default: "6"
+    min: 3
+    max: 100
+  - id: offsets
+    label: Show offsets (hex)
+    type: bool
+    flag: -tx
+    advanced: true

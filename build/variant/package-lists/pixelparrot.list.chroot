@@ -1,0 +1,24 @@
+# PixelParrot additions on top of Parrot's base variant package list.
+# Local packages (from build/out/debs via packages.chroot):
+pixelparrot-theme
+pixelparrot-desktop
+pixelparrot-wifi-rtl8912au
+pixelparrot-toolbox
+
+# Desktop layout + skin
+qt6-style-kvantum
+appmenu-gtk3-module
+plymouth
+plymouth-label
+
+# Wi-Fi 7 USB adapter support (driver is built by DKMS)
+dkms
+usb-modeswitch
+iw
+mokutil
+wireless-regdb
+
+# Toolbox runtime
+python3-pyqt6
+python3-yaml
+pkexec

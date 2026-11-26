@@ -1,0 +1,9 @@
+id: gui-zaproxy
+name: OWASP ZAP
+category: gui
+icon_label: ZAP
+kind: launcher
+package: zaproxy
+exec: [zaproxy]
+description: |
+  Open-source web app scanner and proxy with a full GUI.

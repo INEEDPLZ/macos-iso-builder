@@ -1,0 +1,26 @@
+id: wifi-networks
+name: Nearby Wi-Fi networks
+category: wireless
+icon_label: AIR
+binary: nmcli
+package: network-manager
+description: |
+  Lists Wi-Fi networks your adapter can see, with channel, band, signal and
+  security type. Uses NetworkManager; no monitor mode needed.
+base_args: [--colors, "no", --fields, "SSID,BSSID,CHAN,FREQ,RATE,SIGNAL,SECURITY", device, wifi, list]
+options:
+  - id: rescan
+    label: Rescan now
+    type: choice
+    flag: --rescan
+    default: auto
+    choices:
+      - {value: auto, label: "Auto"}
+      - {value: "yes", label: "Yes"}
+      - {value: "no", label: "No (use cached list)"}
+  - id: iface
+    label: Adapter
+    type: iface
+    flag: ifname
+    placeholder: wlan0
+    advanced: true

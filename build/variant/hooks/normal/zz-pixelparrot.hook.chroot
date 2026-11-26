@@ -1,0 +1,33 @@
+#!/bin/sh
+# PixelParrot chroot hook: runs inside the image after all packages are
+# installed. Named zz- so it runs after Parrot's hooks (parrot, greeter, home...).
+set -e
+
+echo "[pixelparrot] finalising image"
+
+# Some base packages set their own splash/login theme; re-assert ours.
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme pixelparrot || true
+fi
+
+# Build the Wi-Fi driver for the image's kernel(s) now that headers exist.
+if dpkg -s pixelparrot-wifi-rtl8912au >/dev/null 2>&1; then
+    dpkg-reconfigure pixelparrot-wifi-rtl8912au || true
+    if ! dkms status rtw89 2>/dev/null | grep -q installed; then
+        echo "[pixelparrot] WARNING: rtw89 DKMS driver is not installed for any kernel" >&2
+    fi
+fi
+
+# Never ship a DKMS module-signing private key in a public ISO: everyone
+# would share it. Each installed system generates its own on the next build
+# (`sudo dpkg-reconfigure pixelparrot-wifi-rtl8912au`, see docs).
+rm -f /var/lib/dkms/mok.key /var/lib/dkms/mok.pub
+
+fc-cache -f >/dev/null 2>&1 || true
+
+# Toolbox: refresh the tool icon cache and menus
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -q -f /usr/share/icons/PixelParrot 2>/dev/null || true
+fi
+
+exit 0

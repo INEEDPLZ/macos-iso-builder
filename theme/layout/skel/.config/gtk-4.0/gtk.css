@@ -1,0 +1,24 @@
+/* PixelParrot colours for GTK 4 / libadwaita apps. */
+@define-color accent_color #FFB15C;
+@define-color accent_bg_color #FF8200;
+@define-color accent_fg_color #0B0B0B;
+@define-color window_bg_color #1E1B18;
+@define-color window_fg_color #F4EBDD;
+@define-color view_bg_color #151311;
+@define-color view_fg_color #F4EBDD;
+@define-color headerbar_bg_color #151311;
+@define-color headerbar_fg_color #F4EBDD;
+@define-color card_bg_color #24201C;
+@define-color card_fg_color #F4EBDD;
+@define-color popover_bg_color #151311;
+@define-color popover_fg_color #F4EBDD;
+@define-color dialog_bg_color #1E1B18;
+@define-color dialog_fg_color #F4EBDD;
+@define-color sidebar_bg_color #151311;
+@define-color sidebar_fg_color #F4EBDD;
+@define-color destructive_bg_color #E5483E;
+@define-color success_bg_color #4CC35A;
+@define-color warning_bg_color #F2C230;
+@define-color error_bg_color #E5483E;
+
+* { border-radius: 0; }

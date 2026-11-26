@@ -1,0 +1,24 @@
+id: http-headers
+name: HTTP headers check
+category: web
+icon_label: HDR
+binary: curl
+package: curl
+description: |
+  Fetches only the response headers of a URL so you can review security
+  headers (HSTS, CSP, X-Frame-Options), cookies and server banners.
+base_args: [--silent, --show-error, --head, --max-time, "20"]
+options:
+  - id: url
+    label: URL
+    type: url
+    required: true
+  - id: follow
+    label: Follow redirects
+    type: bool
+    flag: --location
+  - id: insecure
+    label: Accept self-signed certificates (lab only)
+    type: bool
+    flag: --insecure
+    advanced: true

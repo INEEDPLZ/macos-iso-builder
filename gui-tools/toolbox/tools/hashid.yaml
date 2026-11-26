@@ -1,0 +1,26 @@
+id: hashid
+name: Identify a hash
+category: passwords
+icon_label: HID
+binary: hashid
+package: hashid
+description: |
+  Tells you which algorithm a hash string most likely came from (MD5, SHA-1,
+  bcrypt, NTLM ...). Useful first step when you find a hash in a CTF or audit.
+options:
+  - id: hash
+    label: Hash
+    type: string
+    required: true
+    pattern: '[A-Za-z0-9$./=+*:_-]{4,512}'
+    allow_dash: false
+  - id: modes
+    label: Show matching hashcat/John modes
+    type: bool
+    flag: -m
+    default: true
+  - id: john
+    label: Show John the Ripper format
+    type: bool
+    flag: -j
+    advanced: true

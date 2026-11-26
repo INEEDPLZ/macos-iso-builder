@@ -1,0 +1,67 @@
+# PixelParrot GRUB theme (installed system). Fonts in this directory are
+# loaded automatically by grub-mkconfig.
+desktop-image: "background.png"
+desktop-color: "#0B0B0B"
+title-text: ""
+message-font: "Departure Mono Regular 16"
+message-color: "#F4EBDD"
+terminal-font: "Departure Mono Regular 16"
+terminal-box: "menu_*.png"
+
++ label {
+    top = 18%
+    left = 0
+    width = 100%
+    height = 40
+    align = "center"
+    text = "PIXELPARROT // SELECT BOOT ENTRY"
+    color = "#FF8200"
+    font = "Departure Mono Regular 33"
+}
+
++ boot_menu {
+    left = 50%-320
+    top = 30%
+    width = 640
+    height = 45%
+    item_font = "Departure Mono Regular 22"
+    selected_item_font = "Departure Mono Regular 22"
+    item_color = "#F4EBDD"
+    selected_item_color = "#0B0B0B"
+    item_height = 36
+    item_padding = 8
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    menu_pixmap_style = "menu_*.png"
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = true
+    scrollbar_width = 8
+    scrollbar_thumb = "slider_*.png"
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 50%-320
+    top = 80%
+    width = 640
+    height = 16
+    show_text = true
+    font = "Departure Mono Regular 16"
+    text_color = "#0B0B0B"
+    bar_style = "progress_bar_*.png"
+    highlight_style = "progress_highlight_*.png"
+    text = "@TIMEOUT_NOTIFICATION_SHORT@"
+}
+
++ label {
+    top = 100%-40
+    left = 0
+    width = 100%
+    height = 20
+    align = "center"
+    text = "ENTER: BOOT   E: EDIT   C: CONSOLE"
+    color = "#8C847C"
+    font = "Departure Mono Regular 16"
+}

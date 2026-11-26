@@ -1,0 +1,26 @@
+# PixelParrot system defaults (layered above Parrot's /etc/xdg via
+# XDG_CONFIG_DIRS, see /etc/xdg/plasma-workspace/env/10-pixelparrot.sh).
+[General]
+ColorScheme=PixelParrot
+font=Departure Mono,8.25,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=Departure Mono,8.25,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Departure Mono,8.25,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Departure Mono,8.25,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Departure Mono,8.25,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+TerminalApplication=konsole
+TerminalService=org.kde.konsole.desktop
+
+[WM]
+activeFont=Departure Mono,8.25,-1,5,700,0,0,0,0,0,0,0,0,0,0,1
+
+[Icons]
+Theme=PixelParrot
+
+[KDE]
+LookAndFeelPackage=org.pixelparrot.desktop
+widgetStyle=kvantum
+SingleClick=false
+
+[Sounds]
+Enable=true
+Theme=pixelparrot

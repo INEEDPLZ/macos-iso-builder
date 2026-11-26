@@ -1,0 +1,46 @@
+id: gobuster-dir
+name: Find hidden pages (Gobuster)
+category: web
+icon_label: GOB
+binary: gobuster
+package: gobuster dirb
+description: |
+  Discovers unlinked folders and files on a website by trying names from a
+  wordlist. Generates many requests: use a small list first.
+base_args: [dir]
+presets:
+  quick: {wordlist: /usr/share/dirb/wordlists/small.txt, threads: "10"}
+  full: {wordlist: /usr/share/dirb/wordlists/common.txt, threads: "20"}
+options:
+  - id: url
+    label: URL
+    type: url
+    flag: -u
+    required: true
+    placeholder: http://192.168.56.10/
+  - id: wordlist
+    label: Wordlist
+    type: file
+    flag: -w
+    required: true
+    default: /usr/share/dirb/wordlists/small.txt
+  - id: extensions
+    label: File extensions
+    type: string
+    flag: -x
+    pattern: '[A-Za-z0-9]+(,[A-Za-z0-9]+)*'
+    placeholder: php,html,txt
+  - id: threads
+    label: Threads
+    type: int
+    flag: -t
+    default: "10"
+    min: 1
+    max: 50
+    advanced: true
+  - id: no_color
+    label: Plain output (no colours)
+    type: bool
+    flag: --no-color
+    default: true
+    advanced: true

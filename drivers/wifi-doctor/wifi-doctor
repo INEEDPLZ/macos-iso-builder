@@ -1,0 +1,228 @@
+#!/bin/bash
+# wifi-doctor: diagnose the BrosTrend BE6500 (Realtek RTL8912AU) USB Wi-Fi
+# adapter and other rtw89 USB adapters on PixelParrot.
+#
+# Read-only: it never changes settings and never transmits anything.
+# Exit codes: 0 = adapter working, 1 = adapter found with problems,
+#             2 = no supported adapter found.
+set -u
+export LC_ALL=C
+
+DRIVER=rtw89_8922au_git
+EXTRA_IDS=/etc/pixelparrot/wifi-extra-ids.conf
+NO_COLOR=${NO_COLOR:-}
+[ -t 1 ] || NO_COLOR=1
+problems=0
+
+if [ -z "$NO_COLOR" ]; then
+    C_OK=$'\e[32m'; C_WARN=$'\e[33m'; C_FAIL=$'\e[31m'; C_INFO=$'\e[38;5;208m'; C_END=$'\e[0m'
+else
+    C_OK=; C_WARN=; C_FAIL=; C_INFO=; C_END=
+fi
+ok()   { printf '%s[ OK ]%s %s\n' "$C_OK" "$C_END" "$*"; }
+warn() { printf '%s[WARN]%s %s\n' "$C_WARN" "$C_END" "$*"; problems=1; }
+fail() { printf '%s[FAIL]%s %s\n' "$C_FAIL" "$C_END" "$*"; problems=1; }
+info() { printf '%s[INFO]%s %s\n' "$C_INFO" "$C_END" "$*"; }
+hint() { printf '       -> %s\n' "$*"; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+usage() {
+    cat <<'EOF'
+Usage: wifi-doctor [--help]
+
+Checks: adapter detection, USB mode/speed, DKMS driver build, driver binding,
+firmware messages, regulatory domain, supported bands and interface modes
+(managed / AP / monitor), Secure Boot, and NetworkManager state.
+Set NO_COLOR=1 for plain output.
+EOF
+}
+[ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] && { usage; exit 0; }
+
+echo "== PixelParrot Wi-Fi Doctor =="
+info "kernel $(uname -r)"
+
+# ---------------------------------------------------------------------------
+# 1. Which USB IDs does the driver claim (+ user extras)?
+# ---------------------------------------------------------------------------
+known_ids=""
+if have modinfo && modinfo "$DRIVER" >/dev/null 2>&1; then
+    known_ids=$(modinfo -F alias "$DRIVER" | sed -n 's/^usb:v\([0-9A-F]\{4\}\)p\([0-9A-F]\{4\}\).*/\1:\2/p' | tr 'A-F' 'a-f' | sort -u)
+else
+    known_ids="0bda:8912"
+fi
+if [ -r "$EXTRA_IDS" ]; then
+    known_ids="$known_ids
+$(grep -v '^[[:space:]]*#' "$EXTRA_IDS" | tr -d '[:space:]' | tr 'A-F' 'a-f' | grep -E '^[0-9a-f]{4}:[0-9a-f]{4}$')"
+fi
+
+# ---------------------------------------------------------------------------
+# 2. Find the adapter
+# ---------------------------------------------------------------------------
+found=()
+cdrom=()
+for d in /sys/bus/usb/devices/*; do
+    [ -r "$d/idVendor" ] || continue
+    id="$(cat "$d/idVendor"):$(cat "$d/idProduct")"
+    if printf '%s\n' "$known_ids" | grep -qx "$id"; then
+        found+=("$d")
+    elif [ "$id" = "0bda:1a2b" ] || [ "$id" = "0bda:a192" ]; then
+        cdrom+=("$d")
+    fi
+done
+
+if [ ${#found[@]} -eq 0 ]; then
+    if [ ${#cdrom[@]} -gt 0 ]; then
+        fail "a Realtek adapter is stuck in 'driver CD' mode (USB ID 0bda:1a2b / 0bda:a192)"
+        hint "make sure usb-modeswitch is installed, then unplug and replug the adapter"
+        exit 1
+    fi
+    fail "no supported rtw89 USB adapter found"
+    hint "plug the BrosTrend BE6500 in, then run 'lsusb' and look for a Realtek line"
+    hint "if it shows an ID like 1234:abcd, add it to $EXTRA_IDS and replug"
+    if have lsusb; then
+        echo "       Realtek-looking USB devices:"
+        lsusb | grep -i -E 'realtek|0bda:|802\.11|wlan|wireless' | sed 's/^/         /' || echo "         (none)"
+    fi
+    exit 2
+fi
+
+for d in "${found[@]}"; do
+    dev=$(basename "$d")
+    id="$(cat "$d/idVendor"):$(cat "$d/idProduct")"
+    name="$(cat "$d/manufacturer" 2>/dev/null) $(cat "$d/product" 2>/dev/null)"
+    echo
+    ok "adapter found: $id ${name# } (usb $dev)"
+
+    speed=$(cat "$d/speed" 2>/dev/null || echo 0)
+    if [ "$speed" -ge 5000 ] 2>/dev/null; then
+        ok "running in USB 3 mode (${speed} Mbit/s link)"
+    else
+        warn "running in USB 2 mode (${speed} Mbit/s link): Wi-Fi 7 speeds need USB 3"
+        hint "use a blue/USB 3 port directly on the PC (not a hub)"
+        hint "switch_usb_mode=y is set in /usr/lib/modprobe.d/pixelparrot-rtw89.conf"
+    fi
+
+    # -- driver build & binding ---------------------------------------------
+    if have dkms; then
+        st=$(dkms status rtw89 2>/dev/null | grep "$(uname -r)" || true)
+        if printf '%s' "$st" | grep -q installed; then
+            ok "DKMS driver built for this kernel: $(printf '%s' "$st" | head -n1)"
+        else
+            fail "DKMS rtw89 driver is not installed for kernel $(uname -r)"
+            hint "install headers and rebuild: sudo apt install linux-headers-\$(uname -r) && sudo dkms autoinstall"
+        fi
+    fi
+
+    bound=""
+    for intf in "$d"/"$dev":*; do
+        [ -L "$intf/driver" ] && bound=$(basename "$(readlink -f "$intf/driver")") && break
+    done
+    if [ "$bound" = "$DRIVER" ]; then
+        ok "bound to driver $DRIVER"
+    elif [ -n "$bound" ]; then
+        warn "bound to '$bound' instead of $DRIVER"
+        hint "the in-kernel driver may have won; reboot after installing pixelparrot-wifi-rtl8912au"
+    else
+        fail "no driver is bound to the adapter"
+        if lsmod | grep -q "^$DRIVER "; then
+            hint "driver is loaded but did not claim this ID: add $id to $EXTRA_IDS and replug"
+        else
+            hint "try: sudo modprobe $DRIVER   (see Secure Boot check below)"
+        fi
+    fi
+
+    # -- network interface ---------------------------------------------------
+    iface=""
+    for n in /sys/class/net/*; do
+        [ -e "$n/device" ] || continue
+        case "$(readlink -f "$n/device")" in
+            "$(readlink -f "$d")"/*) iface=$(basename "$n"); break ;;
+        esac
+    done
+    if [ -z "$iface" ]; then
+        fail "no network interface was created"
+        continue
+    fi
+    ok "network interface: $iface"
+
+    phy=$(basename "$(readlink -f "/sys/class/net/$iface/phy80211" 2>/dev/null)" 2>/dev/null || true)
+    if have iw && [ -n "$phy" ]; then
+        phyinfo=$(iw phy "$phy" info 2>/dev/null)
+        bands=""
+        printf '%s' "$phyinfo" | grep -qE '\b24[0-9]{2}(\.0)? MHz' && bands="$bands 2.4GHz"
+        printf '%s' "$phyinfo" | grep -qE '\b5[1-8][0-9]{2}(\.0)? MHz' && bands="$bands 5GHz"
+        printf '%s' "$phyinfo" | grep -qE '\b(59[5-9][0-9]|6[0-9]{3}|7[01][0-9]{2})(\.0)? MHz' && bands="$bands 6GHz"
+        ok "bands reported by driver:${bands:- none}"
+        if ! printf '%s' "$bands" | grep -q 6GHz; then
+            info "6 GHz may need the right country code (see regulatory domain below)"
+        fi
+        modes=$(printf '%s\n' "$phyinfo" | awk '/Supported interface modes:/{f=1;next} f&&/^[ \t]+\* /{sub(/^[ \t]*\* /,"");printf "%s, ",$0;next} f{exit}')
+        info "interface modes: ${modes%, }"
+        if printf '%s' "$modes" | grep -qi monitor; then
+            ok "monitor mode: supported by the driver"
+            info "packet injection: not tested automatically (would transmit); see docs/WIFI-BE6500.md"
+        else
+            warn "monitor mode: not reported by the driver"
+        fi
+        printf '%s' "$phyinfo" | grep -q 'EHT Iftypes' && ok "Wi-Fi 7 (802.11be / EHT) capabilities reported"
+    fi
+
+    if have nmcli; then
+        state=$(nmcli -t -f DEVICE,STATE device 2>/dev/null | awk -F: -v i="$iface" '$1==i{print $2}')
+        case "$state" in
+            connected) ok "NetworkManager: connected ($(nmcli -t -f GENERAL.CONNECTION device show "$iface" 2>/dev/null | cut -d: -f2))" ;;
+            unmanaged) warn "NetworkManager: $iface is unmanaged"; hint "check /etc/NetworkManager/conf.d for unmanaged-devices" ;;
+            "") info "NetworkManager: no state for $iface" ;;
+            *) info "NetworkManager: $state" ;;
+        esac
+    fi
+done
+
+# ---------------------------------------------------------------------------
+# 3. System-wide checks
+# ---------------------------------------------------------------------------
+echo
+if have iw; then
+    country=$(iw reg get 2>/dev/null | awk '/^global/{g=1} g&&/^country/{print $2; exit}' | tr -d ':')
+    if [ -z "$country" ] || [ "$country" = "00" ]; then
+        warn "regulatory domain is unset/world (00): 5/6 GHz channels may be limited"
+        hint "set your country, e.g.: sudo iw reg set US   (permanent: Wi-Fi settings > country)"
+    else
+        ok "regulatory domain: $country"
+    fi
+fi
+
+if have mokutil; then
+    sb=$(mokutil --sb-state 2>/dev/null || true)
+    if printf '%s' "$sb" | grep -qi 'SecureBoot enabled'; then
+        if lsmod | grep -q "^$DRIVER "; then
+            ok "Secure Boot is on and the driver module loaded (key enrolled)"
+        else
+            warn "Secure Boot is on: the DKMS-built driver must be signed with an enrolled key"
+            hint "rebuild + sign with this machine's key: sudo dpkg-reconfigure pixelparrot-wifi-rtl8912au"
+            hint "then: sudo mokutil --import /var/lib/dkms/mok.pub ; reboot ; choose 'Enroll MOK'"
+        fi
+    else
+        info "Secure Boot: off"
+    fi
+fi
+
+if journalctl -k -b --no-pager -q -g 'rtw89' -n 200 >/dev/null 2>&1; then
+    fw=$(journalctl -k -b --no-pager -q -g 'rtw89.*(firmware|fw)' -n 5 2>/dev/null)
+    if printf '%s' "$fw" | grep -qiE 'fail|error|timeout'; then
+        warn "firmware problems in the kernel log:"
+        printf '%s\n' "$fw" | sed 's/^/         /'
+    elif [ -n "$fw" ]; then
+        ok "firmware loaded: $(printf '%s\n' "$fw" | tail -n1 | sed 's/.*rtw89[^ ]* //')"
+    fi
+else
+    info "kernel log not readable as this user (run with sudo for firmware checks)"
+fi
+
+echo
+if [ $problems -eq 0 ]; then
+    ok "all checks passed"
+    exit 0
+fi
+info "some checks need attention (see above)"
+exit 1

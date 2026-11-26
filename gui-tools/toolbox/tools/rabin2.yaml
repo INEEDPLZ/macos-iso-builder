@@ -1,0 +1,28 @@
+id: rabin2
+name: Binary info (rabin2)
+category: reversing
+icon_label: R2
+binary: rabin2
+package: radare2
+description: |
+  Summarises an executable: architecture, protections (NX, PIE, canary),
+  imports, exports, sections and strings.
+presets:
+  quick: {what: "-I"}
+  full: {what: "-Iiesz"}
+options:
+  - id: what
+    label: Show
+    type: choice
+    default: "-I"
+    choices:
+      - {value: "-I", label: "Binary info + protections"}
+      - {value: "-i", label: "Imports"}
+      - {value: "-E", label: "Exports"}
+      - {value: "-S", label: "Sections"}
+      - {value: "-z", label: "Strings in data sections"}
+      - {value: "-Iiesz", label: "Everything above"}
+  - id: file
+    label: File
+    type: file
+    required: true

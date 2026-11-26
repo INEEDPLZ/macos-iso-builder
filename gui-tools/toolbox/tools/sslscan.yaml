@@ -1,0 +1,22 @@
+id: sslscan
+name: TLS/SSL checker
+category: vuln
+icon_label: TLS
+binary: sslscan
+package: sslscan
+description: |
+  Checks which TLS versions and ciphers a server accepts and shows its
+  certificate, highlighting weak or outdated settings.
+options:
+  - id: host
+    label: Host[:port]
+    type: string
+    required: true
+    scoped: true
+    pattern: '[A-Za-z0-9.-]+(:[0-9]{1,5})?'
+    placeholder: lab.example:443
+  - id: no_color
+    label: Plain output (no colours)
+    type: bool
+    flag: --no-colour
+    default: true

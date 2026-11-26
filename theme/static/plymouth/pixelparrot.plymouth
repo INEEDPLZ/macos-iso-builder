@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=PixelParrot
+Description=Pixel mascot with an 8-bit progress bar
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/pixelparrot
+ScriptFile=/usr/share/plymouth/themes/pixelparrot/pixelparrot.script

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Called by udev for every USB device plug-in. Cheap no-op unless the device's
+# VID:PID is listed in /etc/pixelparrot/wifi-extra-ids.conf.
+set -u
+CONF=/etc/pixelparrot/wifi-extra-ids.conf
+DRIVER=rtw89_8922au_git
+vid=$(printf '%s' "${1:-}" | tr 'A-F' 'a-f')
+pid=$(printf '%s' "${2:-}" | tr 'A-F' 'a-f')
+
+case "$vid$pid" in
+    *[!0-9a-f]*|"") exit 0 ;;   # ignore anything that is not plain hex
+esac
+[ ${#vid} -eq 4 ] && [ ${#pid} -eq 4 ] || exit 0
+[ -r "$CONF" ] || exit 0
+grep -v '^[[:space:]]*#' "$CONF" | tr 'A-F' 'a-f' | grep -qx "[[:space:]]*${vid}:${pid}[[:space:]]*" || exit 0
+
+modprobe "$DRIVER" 2>/dev/null || exit 0
+newid="/sys/bus/usb/drivers/$DRIVER/new_id"
+[ -w "$newid" ] || exit 0
+# "vendor product interface-class": vendor-specific interface (0xff)
+echo "$vid $pid ff" > "$newid" 2>/dev/null || true   # EEXIST if already known
+logger -t pixelparrot-wifi "bound $vid:$pid to $DRIVER" 2>/dev/null || true
+exit 0

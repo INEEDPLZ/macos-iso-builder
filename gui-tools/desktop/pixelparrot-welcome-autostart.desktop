@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PixelParrot Welcome
+Exec=pixelparrot-welcome --autostart
+Icon=pixelparrot-welcome
+Terminal=false
+NoDisplay=true
+X-KDE-autostart-phase=2

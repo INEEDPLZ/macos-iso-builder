@@ -1,0 +1,22 @@
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__PixelParrot
+ButtonsOnLeft=XIA
+ButtonsOnRight=
+BorderSize=Normal
+
+[Effect-overview]
+# Hot corner: top-left opens the Overview (Mission Control). 7 = TopLeft
+BorderActivate=7
+
+[ElectricBorders]
+# Hot corner: bottom-right shows the desktop
+BottomRight=ShowDesktop
+
+[Plugins]
+# macOS-style "genie" minimise
+magiclampEnabled=true
+squashEnabled=false
+
+[Windows]
+BorderlessMaximizedWindows=false

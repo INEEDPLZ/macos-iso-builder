@@ -1,0 +1,9 @@
+id: gui-kismet
+name: Kismet
+category: gui
+icon_label: KSM
+kind: launcher
+package: kismet
+exec: [kismet]
+description: |
+  Wireless network detector with a web UI (opens on http://localhost:2501). Needs monitor mode.

@@ -1,0 +1,5 @@
+# Out-of-tree rtw89 driver (Realtek Wi-Fi 6/6E/7, includes RTL8912AU USB).
+# Pinned for reproducible builds. Bump with: scripts/bump-pin.sh rtw89 <commit>
+RTW89_URL=https://github.com/morrownr/rtw89.git
+RTW89_COMMIT=f2ce66eda6277e5505d5914a8a08454440518702
+RTW89_DATE=20261109

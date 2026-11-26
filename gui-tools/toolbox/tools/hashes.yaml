@@ -1,0 +1,14 @@
+id: hashes
+name: File checksum (SHA-256)
+category: forensics
+icon_label: SHA
+binary: sha256sum
+package: coreutils
+description: |
+  Calculates a file's SHA-256 fingerprint so you can prove evidence or a
+  download has not changed.
+options:
+  - id: file
+    label: File
+    type: file
+    required: true

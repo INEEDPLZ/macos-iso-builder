@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to PixelParrot
+Comment=Desktop tour, Wi-Fi adapter check and Toolbox intro
+Exec=pixelparrot-welcome
+Icon=pixelparrot-welcome
+Terminal=false
+Categories=System;

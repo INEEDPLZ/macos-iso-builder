@@ -1,0 +1,37 @@
+id: whatweb
+name: Website fingerprint (WhatWeb)
+category: web
+icon_label: WWB
+binary: whatweb
+package: whatweb
+description: |
+  Identifies the technologies behind a website: web server, CMS,
+  frameworks, analytics and more.
+presets:
+  quick: {aggression: "1"}
+  full: {aggression: "3"}
+options:
+  - id: url
+    label: URL
+    type: url
+    required: true
+    placeholder: http://192.168.56.10/
+  - id: aggression
+    label: Aggression level
+    type: choice
+    flag: -a
+    default: "1"
+    choices:
+      - {value: "1", label: "1 - stealthy (one request)"}
+      - {value: "3", label: "3 - aggressive (more requests)"}
+  - id: verbose
+    label: Verbose output
+    type: bool
+    flag: -v
+    advanced: true
+  - id: no_color
+    label: Plain output (no colours)
+    type: bool
+    flag: --color=never
+    default: true
+    advanced: true

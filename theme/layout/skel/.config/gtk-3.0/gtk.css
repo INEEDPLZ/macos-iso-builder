@@ -1,0 +1,20 @@
+/* PixelParrot colours for GTK 3 apps (overrides the theme's named colours). */
+@define-color theme_bg_color #1E1B18;
+@define-color theme_fg_color #F4EBDD;
+@define-color theme_base_color #151311;
+@define-color theme_text_color #F4EBDD;
+@define-color theme_selected_bg_color #FF8200;
+@define-color theme_selected_fg_color #0B0B0B;
+@define-color insensitive_bg_color #1E1B18;
+@define-color insensitive_fg_color #8C847C;
+@define-color borders #4A4540;
+@define-color unfocused_borders #2A2622;
+@define-color theme_unfocused_bg_color #1E1B18;
+@define-color theme_unfocused_fg_color #8C847C;
+@define-color link_color #FFB15C;
+@define-color warning_color #F2C230;
+@define-color error_color #E5483E;
+@define-color success_color #4CC35A;
+
+/* pixel look: square corners everywhere */
+* { border-radius: 0; }

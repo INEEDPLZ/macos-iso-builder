@@ -1,0 +1,7 @@
+/build/cache/
+/build/theme-out/
+/build/out/
+/build/work/
+__pycache__/
+*.pyc
+.pytest_cache/

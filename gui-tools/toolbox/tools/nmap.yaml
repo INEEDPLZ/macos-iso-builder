@@ -1,0 +1,78 @@
+id: nmap
+name: Nmap port scanner
+category: info
+icon_label: NMP
+binary: nmap
+package: nmap
+description: |
+  Finds which hosts are up on a network and which ports/services they expose.
+  Start with "Quick" on a single host in your lab, then try "Services".
+docs: https://nmap.org/book/man.html
+presets:
+  quick: {scan_type: "-sT", timing: "-T4", fast: true}
+  services: {scan_type: "-sT", timing: "-T4", version: true}
+  full: {scan_type: "-sS", timing: "-T4", all_ports: true, version: true, scripts: true, os: true}
+options:
+  - id: target
+    label: Target
+    type: target
+    required: true
+    placeholder: 192.168.56.10 or 192.168.56.0/24
+    help: Host, IP or CIDR range. Must be inside the project scope.
+  - id: scan_type
+    label: Scan type
+    type: choice
+    default: "-sT"
+    choices:
+      - {value: "-sT", label: "TCP connect (no root needed)"}
+      - {value: "-sS", label: "TCP SYN (faster, needs root)", root: true}
+      - {value: "-sn", label: "Ping sweep only (no ports)"}
+      - {value: "-sU", label: "UDP (slow, needs root)", root: true}
+  - id: fast
+    label: Top 100 ports only
+    type: bool
+    flag: -F
+  - id: all_ports
+    label: All 65535 ports
+    type: bool
+    flag: -p-
+    advanced: true
+  - id: ports
+    label: Specific ports
+    type: ports
+    flag: -p
+    placeholder: 22,80,443 or 1-1024
+    advanced: true
+  - id: version
+    label: Detect service versions
+    type: bool
+    flag: -sV
+  - id: scripts
+    label: Run default NSE scripts
+    type: bool
+    flag: -sC
+    advanced: true
+  - id: os
+    label: Guess operating system
+    type: bool
+    flag: -O
+    needs_root: true
+    advanced: true
+  - id: timing
+    label: Speed
+    type: choice
+    default: "-T3"
+    choices:
+      - {value: "-T2", label: "Polite"}
+      - {value: "-T3", label: "Normal"}
+      - {value: "-T4", label: "Aggressive (fast LAN)"}
+  - id: no_ping
+    label: Skip host discovery (-Pn)
+    type: bool
+    flag: -Pn
+    advanced: true
+  - id: output
+    label: Save XML to
+    type: savefile
+    flag: -oX
+    advanced: true

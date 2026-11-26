@@ -1,0 +1,32 @@
+id: foremost
+name: Recover deleted files (Foremost)
+category: forensics
+icon_label: FRM
+binary: foremost
+package: foremost
+description: |
+  Carves files (JPG, PNG, PDF, DOC, ZIP ...) out of a disk image by their
+  headers. Work on a copy/image of the disk, never the original.
+options:
+  - id: input
+    label: Disk image
+    type: file
+    flag: -i
+    required: true
+  - id: output
+    label: Output folder (must not exist yet)
+    type: savefile
+    flag: -o
+    required: true
+    placeholder: ~/PixelParrot/recovered
+  - id: types
+    label: File types
+    type: string
+    flag: -t
+    pattern: '[a-z0-9]+(,[a-z0-9]+)*'
+    default: all
+  - id: verbose
+    label: Verbose
+    type: bool
+    flag: -v
+    advanced: true

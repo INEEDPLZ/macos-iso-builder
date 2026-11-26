@@ -1,0 +1,96 @@
+# PixelParrot Plymouth script theme.
+# Bobbing pixel mascot, segmented progress bar, and a LUKS password prompt.
+
+Window.SetBackgroundTopColor(0.043, 0.043, 0.043);
+Window.SetBackgroundBottomColor(0.043, 0.043, 0.043);
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+
+for (i = 0; i < 4; i++)
+  frames[i] = Image("mascot-" + i + ".png");
+
+mascot = Sprite(frames[0]);
+mascot.SetX(sw / 2 - frames[0].GetWidth() / 2);
+mascot.SetY(sh / 2 - frames[0].GetHeight() / 2 - 40);
+
+label = Sprite(Image("label.png"));
+label.SetX(sw / 2 - Image("label.png").GetWidth() / 2);
+label.SetY(sh / 2 + frames[0].GetHeight() / 2 - 10);
+
+# --- progress bar: 20 chunky segments -------------------------------------
+SEGMENTS = 20;
+SEG_W = 12;
+SEG_H = 12;
+SEG_GAP = 4;
+bar_w = SEGMENTS * (SEG_W + SEG_GAP) - SEG_GAP;
+bar_x = sw / 2 - bar_w / 2;
+bar_y = sh / 2 + frames[0].GetHeight() / 2 + 30;
+seg_on = Image("seg-on.png").Scale(SEG_W, SEG_H);
+seg_off = Image("seg-off.png").Scale(SEG_W, SEG_H);
+for (i = 0; i < SEGMENTS; i++) {
+  segs[i] = Sprite(seg_off);
+  segs[i].SetX(bar_x + i * (SEG_W + SEG_GAP));
+  segs[i].SetY(bar_y);
+}
+
+fun progress_cb(duration, progress) {
+  lit = Math.Int(progress * SEGMENTS);
+  for (i = 0; i < SEGMENTS; i++) {
+    if (i < lit) segs[i].SetImage(seg_on);
+    else segs[i].SetImage(seg_off);
+  }
+}
+Plymouth.SetBootProgressFunction(progress_cb);
+
+tick = 0;
+fun refresh_cb() {
+  global.tick = global.tick + 1;
+  mascot.SetImage(frames[Math.Int(global.tick / 8) % 4]);
+}
+Plymouth.SetRefreshFunction(refresh_cb);
+
+# --- password prompt (encrypted disks) ------------------------------------
+prompt_sprite = Sprite();
+bullet_img = Image("bullet.png").Scale(10, 10);
+
+fun clear_bullets() {
+  for (i = 0; global.bullets[i]; i++) global.bullets[i].SetOpacity(0);
+}
+
+fun password_cb(prompt, count) {
+  prompt_sprite.SetImage(Image.Text(prompt, 1.0, 0.51, 0.0));
+  prompt_sprite.SetX(sw / 2 - prompt_sprite.GetImage().GetWidth() / 2);
+  prompt_sprite.SetY(bar_y + 40);
+  prompt_sprite.SetOpacity(1);
+  clear_bullets();
+  for (i = 0; i < count && i < 40; i++) {
+    if (!global.bullets[i]) global.bullets[i] = Sprite(bullet_img);
+    global.bullets[i].SetX(sw / 2 - (count * 14) / 2 + i * 14);
+    global.bullets[i].SetY(bar_y + 70);
+    global.bullets[i].SetOpacity(1);
+  }
+}
+Plymouth.SetDisplayPasswordFunction(password_cb);
+
+fun question_cb(prompt, entry) {
+  prompt_sprite.SetImage(Image.Text(prompt + " " + entry, 1.0, 0.51, 0.0));
+  prompt_sprite.SetX(sw / 2 - prompt_sprite.GetImage().GetWidth() / 2);
+  prompt_sprite.SetY(bar_y + 40);
+  prompt_sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayQuestionFunction(question_cb);
+
+fun normal_cb() {
+  prompt_sprite.SetOpacity(0);
+  clear_bullets();
+}
+Plymouth.SetDisplayNormalFunction(normal_cb);
+
+message_sprite = Sprite();
+fun message_cb(text) {
+  message_sprite.SetImage(Image.Text(text, 0.96, 0.92, 0.87));
+  message_sprite.SetX(sw / 2 - message_sprite.GetImage().GetWidth() / 2);
+  message_sprite.SetY(sh - 40);
+}
+Plymouth.SetMessageFunction(message_cb);
