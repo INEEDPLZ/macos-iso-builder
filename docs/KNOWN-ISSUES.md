@@ -1,12 +1,26 @@
 # Known issues and limitations
 
-## Not yet verified on real hardware
+## Build status
 
-The ISO build and boot have **not** been run end to end yet: the development
-environment could not reach Parrot's package mirror and has no container
-runtime or KVM. Everything that could be checked offline was (see the end of
-this file). Run `make iso` and the VM checklist in `VM-TESTING.md` before
-relying on it.
+The 0.1.0 ISO (8.2 GB, Parrot 7 "echo", kernel 7.2.11) was built and boot-tested in
+QEMU without KVM: the themed BIOS (isolinux) and UEFI (GRUB) menus, the Plymouth
+splash, and start-up of the graphical session with the pixel cursor. It has
+**not** been tested on real hardware or with the BE6500 plugged in.
+
+## Boot
+
+* **UEFI Secure Boot:** Parrot's `grub-common` version does not match Debian's
+  Microsoft-signed `grub-efi-amd64-signed`, so the ISO falls back to an unsigned
+  GRUB behind shim. **Turn Secure Boot off to boot the ISO on UEFI.** (The Wi-Fi
+  driver needs that on the live system anyway.)
+* The ISO is 8.2 GB, so use a USB stick of 16 GB or more. It will not fit on a DVD.
+  For a smaller image, build with `BASE_VARIANT=home` (no security tools).
+* In QEMU, use the virtio graphics card (`scripts/vm.sh` does). With
+  `-vga std` the UEFI GRUB menu may not appear.
+* Old Broadcom b43 Wi-Fi firmware (`firmware-b43*-installer`) is left out when
+  building with `EXCLUDE_PACKAGES`, which the 0.1.0 build did because its
+  network could not reach the firmware download site. Owners of those cards can
+  run `sudo apt install firmware-b43-installer`.
 
 ## Desktop
 

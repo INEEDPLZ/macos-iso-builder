@@ -30,7 +30,7 @@ Using Podman: `make iso CONTAINER=podman`
 ## Native build (on Parrot or Debian)
 
 ```bash
-sudo apt install live-build debootstrap cdebootstrap squashfs-tools xorriso rsync git make python3-pil python3-yaml grub-common dpkg-dev parrot-archive-keyring
+sudo apt install live-build debootstrap cdebootstrap squashfs-tools xorriso rsync git make apt-utils python3-pil python3-yaml grub-common dpkg-dev parrot-archive-keyring
 ```
 
 ```bash
@@ -52,6 +52,15 @@ from the Parrot repository.
 | `BUILDER_IMAGE` | `parrotsec/core:latest` | Pin it by digest for fully repeatable builds |
 
 Override on the command line, e.g. `make iso BASE_VARIANT=home VERSION=0.2.0`.
+
+Extra build-environment switches (environment variables):
+
+| Variable | Use |
+|---|---|
+| `PARROT_MIRROR` | Mirror used while building (e.g. a local apt cache `http://127.0.0.1:3142`) |
+| `PARROT_BINARY_MIRROR` | Mirror written into the finished system (e.g. `https://deb.parrot.sh/parrot`) when `PARROT_MIRROR` is a local cache |
+| `EXCLUDE_PACKAGES` | Space-separated packages to keep out of the image (e.g. firmware installers that download from the internet, which fails behind TLS-intercepting proxies) |
+| `LB_CACHE_PACKAGES=false` | Don't keep downloaded .debs (saves about 7 GB of disk, but rebuilds are slower) |
 
 ## Reproducibility
 

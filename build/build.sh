@@ -52,6 +52,20 @@ rm -rf -- "$T"
 cp -a "$WORK/templates/$BASE_VARIANT" "$T"
 rsync -a "$ROOT/build/variant/" "$T/"
 
+# EXCLUDE_PACKAGES="a b": drop packages from the image, e.g. firmware installers
+# that download from the internet during install (fails behind TLS-intercepting proxies)
+if [ -n "${EXCLUDE_PACKAGES:-}" ]; then
+    mkdir -p "$T/archives"
+    : > "$T/archives/zz-exclude.pref.chroot"   # build-time only; users can still install them later
+    for p in $EXCLUDE_PACKAGES; do
+        # drop explicit requests (listing a package as both install and "pkg-" makes apt fail)
+        find "$WORK/templates/common/package-lists" "$T/package-lists" -name '*.list.*' \
+            -exec sed -i "/^[[:space:]]*${p}[[:space:]]*$/d" {} +
+        # and block it when something merely recommends it
+        printf 'Package: %s\nPin: version *\nPin-Priority: -1\n\n' "$p" >> "$T/archives/zz-exclude.pref.chroot"
+    done
+fi
+
 # our packages go into live-build's local repository
 mkdir -p "$T/packages.chroot"
 cp "$DEBS"/pixelparrot-*.deb "$T/packages.chroot/"
@@ -74,17 +88,35 @@ for f in menu.cfg stdmenu.cfg; do
     cp "$C/includes.binary/isolinux/$f" "$T/includes.binary/isolinux/$f"
 done
 sed -i "s/ISO_TITLE/$DISTRO_NAME/g; s/hostname=parrot /hostname=$DISTRO_ID /g" "$T/includes.binary/isolinux/menu.cfg"
-sed -i 's/#76a1d0ff/#ff8200ff/g' "$T/includes.binary/isolinux/stdmenu.cfg"
+# syslinux colours are #AARRGGBB; the BIOS menu runs at 640x480 and only shows a
+# background image of exactly that size (our isolinux/splash.png)
+sed -i -e 's/#76a1d0ff/#ffff8200/g' \
+       -e 's|^menu background.*|menu background /isolinux/splash.png|' \
+       "$T/includes.binary/isolinux/stdmenu.cfg"
+grep -q '^menu background /isolinux/splash.png' "$T/includes.binary/isolinux/stdmenu.cfg" \
+    || die "could not patch isolinux stdmenu.cfg (upstream changed?)"
 sed -i "s/ISO_TITLE/$DISTRO_NAME/g" "$G/live-theme/theme.txt"
 
 echo "== configuring (Parrot auto/config, variant=$VARIANT, base=$BASE_VARIANT)"
 cd "$WORK"
 export ARCH DIST="$PARROT_DIST" VARIANT ISO_VERSION
 lb clean
+extra=()
+# When building through a local cache/relay (PARROT_MIRROR=http://127.0.0.1:...),
+# the finished system must still point at a public mirror.
+if [ -n "${PARROT_BINARY_MIRROR:-}" ]; then
+    extra+=(--mirror-binary "$PARROT_BINARY_MIRROR" --parent-mirror-binary "$PARROT_BINARY_MIRROR"
+            --mirror-binary-security "$PARROT_BINARY_MIRROR")
+fi
+# LB_CACHE_PACKAGES=false saves several GB of disk (slower rebuilds)
+if [ "${LB_CACHE_PACKAGES:-true}" = false ]; then
+    extra+=(--cache-packages false)
+fi
 lb config \
     --iso-application "$DISTRO_NAME" \
     --iso-publisher "$DISTRO_NAME (based on Parrot Security)" \
-    --iso-volume "$DISTRO_NAME $ISO_VERSION"
+    --iso-volume "$DISTRO_NAME $ISO_VERSION" \
+    "${extra[@]}"
 
 echo "== building (this takes a while)"
 mkdir -p "$OUT"
