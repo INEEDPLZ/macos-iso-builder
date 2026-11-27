@@ -76,7 +76,7 @@ jobs:
           gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "PixelParrot OS ${{ steps.split.outputs.version }} (ISO)" \
             --notes-file RELEASE.md \
-            build/out/iso/*.part? build/out/iso/*.sha256 build/out/iso/PARTS.sha256
+            build/out/iso/*.part? build/out/iso/*.iso.sha256 build/out/iso/PARTS.sha256
 
       - name: Upload build log on failure
         if: failure()
