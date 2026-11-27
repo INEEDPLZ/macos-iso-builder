@@ -9,8 +9,8 @@ bad() { echo "FAIL: $*"; fail=1; }
 
 step "shellcheck"
 if command -v shellcheck >/dev/null; then
-    mapfile -t sh_files < <(grep -rlE '^#!(/usr)?/bin/(env )?(ba)?sh' \
-        --exclude-dir=.git --exclude-dir=build/cache --exclude-dir=cache --exclude-dir=work . )
+    # only tracked files: never scan build/ (chroots, multi-GB ISOs)
+    mapfile -t sh_files < <(git ls-files -z | xargs -0 grep -lE '^#!(/usr)?/bin/(env )?(ba)?sh' 2>/dev/null)
     for f in packaging/scripts/*.in; do sh_files+=("$f"); done
     shellcheck -S warning "${sh_files[@]}" || bad "shellcheck"
 else

@@ -9,7 +9,8 @@ DEB_OUT    := $(ROOT)/build/out/debs
 ISO_OUT    := $(ROOT)/build/out/iso
 ISO        := $(ISO_OUT)/$(DISTRO_NAME)-$(ISO_VERSION)_$(ARCH).iso
 
-export DISTRO_NAME DISTRO_ID VERSION ISO_VERSION ARCH PARROT_DIST BASE_VARIANT MAINTAINER PARROT_MIRROR
+export DISTRO_NAME DISTRO_ID VERSION ISO_VERSION ARCH PARROT_DIST BASE_VARIANT MAINTAINER PARROT_MIRROR \
+       PARROT_BINARY_MIRROR EXCLUDE_PACKAGES LB_CACHE_PACKAGES
 
 .PHONY: help fetch theme debs iso iso-native vm vm-uefi test lint clean distclean print-%
 
@@ -48,7 +49,8 @@ iso:
 	$(CONTAINER) run --rm --privileged \
 		-v "$(ROOT):/src" -w /src \
 		-e DISTRO_NAME -e DISTRO_ID -e VERSION -e ISO_VERSION -e ARCH -e PARROT_DIST \
-		-e BASE_VARIANT -e MAINTAINER -e PARROT_MIRROR \
+		-e BASE_VARIANT -e MAINTAINER -e PARROT_MIRROR -e PARROT_BINARY_MIRROR \
+		-e EXCLUDE_PACKAGES -e LB_CACHE_PACKAGES \
 		$(BUILDER_IMAGE) bash build/container-entry.sh
 
 vm:
